@@ -1,9 +1,13 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import classnames from 'classnames'
+import React, { FC, ReactNode } from 'react';
+import classnames from 'classnames';
 
-const Link = ({ active, children, setFilter }) => (
-  // eslint-disable jsx-a11y/anchor-is-valid
+interface LinkProps {
+  active: boolean;
+  children: ReactNode;
+  setFilter: () => void;
+}
+
+const Link: FC<LinkProps> = ({ active, children, setFilter }) => (
   <a
     className={classnames({ selected: active })}
     style={{ cursor: 'pointer' }}
@@ -11,12 +15,6 @@ const Link = ({ active, children, setFilter }) => (
   >
     {children}
   </a>
-)
+);
 
-Link.propTypes = {
-  active: PropTypes.bool.isRequired,
-  children: PropTypes.node.isRequired,
-  setFilter: PropTypes.func.isRequired
-}
-
-export default Link
+export default Link;

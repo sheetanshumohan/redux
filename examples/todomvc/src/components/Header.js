@@ -1,24 +1,27 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import TodoTextInput from './TodoTextInput'
+import React from 'react';
+import TodoTextInput from './TodoTextInput';
+import { useAppDispatch } from '../app/hooks';
+import { addTodo } from '../features/todos/todosSlice';
 
-const Header = ({ addTodo }) => (
-  <header className="header">
-    <h1>todos</h1>
-    <TodoTextInput
-      newTodo
-      onSave={text => {
-        if (text.length !== 0) {
-          addTodo(text)
-        }
-      }}
-      placeholder="What needs to be done?"
-    />
-  </header>
-)
+const Header: React.FC = () => {
+  const dispatch = useAppDispatch();
 
-Header.propTypes = {
-  addTodo: PropTypes.func.isRequired
-}
+  const handleSave = (text: string) => {
+    if (text.length !== 0) {
+      dispatch(addTodo(text));
+    }
+  };
 
-export default Header
+  return (
+    <header className="header">
+      <h1>todos</h1>
+      <TodoTextInput
+        newTodo
+        onSave={handleSave}
+        placeholder="What needs to be done?"
+      />
+    </header>
+  );
+};
+
+export default Header;

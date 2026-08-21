@@ -1,7 +1,7 @@
 <!doctype html>
 <html>
   <head>
-    <title>Redux basic example</title>
+    <title>Redux Toolkit Example</title>
   </head>
   <body>
     <div>
@@ -14,60 +14,51 @@
       </p>
     </div>
     <script type="module">
-      import * as Redux from 'https://unpkg.com/redux@latest/dist/redux.browser.mjs'
+      import { configureStore, createSlice } from 'https://cdn.skypack.dev/@reduxjs/toolkit';
 
-      function counter(state, action) {
-        if (typeof state === 'undefined') {
-          return 0
+      const counterSlice = createSlice({
+        name: 'counter',
+        initialState: 0,
+        reducers: {
+          increment: state => state + 1,
+          decrement: state => state - 1,
         }
+      });
 
-        switch (action.type) {
-          case 'INCREMENT':
-            return state + 1
-          case 'DECREMENT':
-            return state - 1
-          default:
-            return state
-        }
-      }
+      const { increment, decrement } = counterSlice.actions;
 
-      var store = Redux.createStore(counter)
-      var valueEl = document.getElementById('value')
+      const store = configureStore({
+        reducer: counterSlice.reducer
+      });
+
+      const valueEl = document.getElementById('value');
 
       function render() {
-        valueEl.innerHTML = store.getState().toString()
+        valueEl.innerHTML = store.getState().toString();
       }
 
-      render()
-      store.subscribe(render)
+      render();
+      store.subscribe(render);
 
-      document
-        .getElementById('increment')
-        .addEventListener('click', function () {
-          store.dispatch({ type: 'INCREMENT' })
-        })
+      document.getElementById('increment').addEventListener('click', () => {
+        store.dispatch(increment());
+      });
 
-      document
-        .getElementById('decrement')
-        .addEventListener('click', function () {
-          store.dispatch({ type: 'DECREMENT' })
-        })
+      document.getElementById('decrement').addEventListener('click', () => {
+        store.dispatch(decrement());
+      });
 
-      document
-        .getElementById('incrementIfOdd')
-        .addEventListener('click', function () {
-          if (store.getState() % 2 !== 0) {
-            store.dispatch({ type: 'INCREMENT' })
-          }
-        })
+      document.getElementById('incrementIfOdd').addEventListener('click', () => {
+        if (store.getState() % 2 !== 0) {
+          store.dispatch(increment());
+        }
+      });
 
-      document
-        .getElementById('incrementAsync')
-        .addEventListener('click', function () {
-          setTimeout(function () {
-            store.dispatch({ type: 'INCREMENT' })
-          }, 1000)
-        })
+      document.getElementById('incrementAsync').addEventListener('click', () => {
+        setTimeout(() => {
+          store.dispatch(increment());
+        }, 1000);
+      });
     </script>
   </body>
 </html>

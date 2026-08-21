@@ -1,10 +1,12 @@
-import { combineReducers } from 'redux'
-import todos from './todos'
-import visibilityFilter from './visibilityFilter'
+import { combineReducers } from '@reduxjs/toolkit';
+import todosReducer from '../features/todos/todosSlice';
+import visibilityFilterReducer from '../features/visibilityFilter/visibilityFilterSlice';
 
 const rootReducer = combineReducers({
-  todos,
-  visibilityFilter
-})
+  todos: todosReducer,
+  visibilityFilter: visibilityFilterReducer,
+});
 
-export default rootReducer
+export type RootState = ReturnType<typeof rootReducer>;
+
+export default rootReducer;

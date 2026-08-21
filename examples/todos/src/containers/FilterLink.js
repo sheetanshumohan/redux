@@ -1,13 +1,21 @@
-import { connect } from 'react-redux'
-import { setVisibilityFilter } from '../actions'
-import Link from '../components/Link'
+import React from 'react';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { setVisibilityFilter } from '../visibilityFilter/visibilityFilterSlice';
+import Link from '../components/Link';
 
-const mapStateToProps = (state, ownProps) => ({
-  active: ownProps.filter === state.visibilityFilter
-})
+interface FilterLinkProps {
+  filter: string;
+}
 
-const mapDispatchToProps = (dispatch, ownProps) => ({
-  onClick: () => dispatch(setVisibilityFilter(ownProps.filter))
-})
+const FilterLink: React.FC<FilterLinkProps> = ({ filter }) => {
+  const dispatch = useAppDispatch();
+  const active = useAppSelector((state) => state.visibilityFilter === filter);
 
-export default connect(mapStateToProps, mapDispatchToProps)(Link)
+  const handleClick = () => {
+    dispatch(setVisibilityFilter(filter));
+  };
+
+  return <Link active={active} onClick={handleClick} />;
+};
+
+export default FilterLink;

@@ -1,29 +1,26 @@
-import React from 'react'
-import PropTypes from 'prop-types'
+import React, { FC, MouseEvent } from 'react';
 
-const Link = ({ active, children, onClick }) => {
+interface LinkProps {
+  active: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+}
+
+const Link: FC<LinkProps> = ({ active, children, onClick }) => {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onClick();
+  };
+
   if (active) {
-    return <span>{children}</span>
+    return <span>{children}</span>;
   }
 
   return (
-    <a
-      href="#"
-      onClick={e => {
-        // eslint-disable jsx-a11y/anchor-is-valid
-        e.preventDefault()
-        onClick()
-      }}
-    >
+    <a href="#" onClick={handleClick}>
       {children}
     </a>
-  )
-}
+  );
+};
 
-Link.propTypes = {
-  active: PropTypes.bool.isRequired,
-  children: PropTypes.node.isRequired,
-  onClick: PropTypes.func.isRequired
-}
-
-export default Link
+export default Link;

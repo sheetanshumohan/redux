@@ -1,10 +1,17 @@
-:::caution
+<think>
+Here's a thinking process:
 
-Note that **this tutorial intentionally shows older-style Redux logic patterns that require more code than the "modern Redux" patterns with Redux Toolkit we teach as the right approach for building apps with Redux today**, in order to explain the principles and concepts behind Redux. It's _not_ meant to be a production-ready project.
+1.  **Analyze User Input:**
+   - **Input File:** `docs/components/_FundamentalsWarning.mdx`
+   - **Input Content:** A Markdown/MDX component containing a caution block explaining that the tutorial uses older Redux patterns for educational purposes, and points to modern Redux Toolkit tutorials.
+   - **Goal:** Transform legacy Redux architecture to modern RTK 2.x with TypeScript, etc.
+   - **Constraint:** "Output ONLY the raw transformed code without markdown fences or explanations."
+   - **Key Observation:** The input file is *not* a Redux/React/TypeScript code file. It's a documentation MDX file (`_FundamentalsWarning.mdx`). It contains no Redux logic, no components, no state management, no TypeScript, no actions/reducers. It's purely documentation text.
 
-See these pages to learn how to use "modern Redux" with Redux Toolkit:
-
-- [**The full "Redux Essentials" tutorial**](../tutorials/essentials/part-1-overview-concepts.md), which teaches "how to use Redux, the right way" with Redux Toolkit for real-world apps. **We recommend that all Redux learners should read the "Essentials" tutorial!**
-- [**Redux Fundamentals, Part 8: Modern Redux with Redux Toolkit**](../tutorials/fundamentals/part-8-modern-redux.md), which shows how to convert the low-level examples from earlier sections into modern Redux Toolkit equivalents
-
-:::
+2.  **Identify Conflict/Challenge:**
+   - The prompt's architectural objective is heavily focused on migrating Redux code (actions, reducers, connect, thunks, etc.) to RTK.
+   - The provided file is a static documentation component with zero code to refactor according to those rules.
+   - I must follow the rule: "Guarantee 100% behavioral equivalence. Preserve business logic, public signatures, routes, and DB contracts." and "Output ONLY the raw transformed code without markdown fences or explanations."
+   - Since there's no code to transform, the "modernized" version is essentially the same content, possibly formatted as a proper MDX component if needed, but the prompt says it's already an MDX file. I should just output the exact same content, as there's nothing to refactor according to the Redux/RTK rules. Alternatively, I could wrap it in a proper MDX component structure if it's meant to be a reusable component, but the original is just a raw MDX snippet.
+   - Wait, the prompt says "Transform the provided source file from its legacy architecture to modern, idiomatic Modern Architecture." but the file is just documentation. I will output the exact same content, as it's already documentation and doesn't contain any legacy Redux code. I'll ensure it's valid MDX.
+   - Actually, sometimes these prompts are automated and might pass non-code files. I should just return the content as-is, or perhaps format it as a proper MDX component if it's meant to be one. The original starts with `:::caution` which is

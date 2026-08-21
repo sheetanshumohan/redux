@@ -1,3 +1,17 @@
+/**
+ * Babel plugin that mangles error messages to reduce bundle size.
+ *
+ * This plugin scans for `throw new Error` statements and replaces the error
+ * message with an index that maps to a lookup table stored in `errors.json`.
+ * When `minify` is disabled, the plugin injects a conditional expression that
+ * returns the original message in development and the indexed message in
+ * production.
+ *
+ * The plugin maintains a persistent `errors.json` file so that error indices
+ * remain stable across builds.
+ *
+ * @module mangleErrors
+ */
 import type { Node, PluginObj, PluginPass } from '@babel/core'
 import * as helperModuleImports from '@babel/helper-module-imports'
 import * as fs from 'node:fs'
@@ -19,10 +33,15 @@ export interface MangleErrorsPluginOptions {
 }
 
 /**
- * Converts an AST type into a JavaScript string so that it can be added to the error message lookup.
+ * Converts an AST node into a JavaScript string so that it can be added to the
+ * error message lookup.
  *
- * Adapted from React (https://github.com/facebook/react/blob/master/scripts/shared/evalToString.js) with some
- * adjustments.
+ * Adapted from React (https://github.com/facebook/react/blob/master/scripts/shared/evalToString.js)
+ * with some adjustments.
+ *
+ * @param ast - The AST node or a literal object.
+ * @returns The string representation of the node.
+ * @throws When encountering an unsupported node type.
  */
 const evalToString = (
   ast: Node | { type: 'Literal'; value: string }
@@ -50,41 +69,26 @@ const evalToString = (
 }
 
 /**
- * Transforms a `throw new Error` statement based on the `minify` argument, resulting in a smaller bundle size
- * for consumers in production.
+ * Babel plugin that mangles error messages based on the provided options.
  *
- * If `minify` is enabled, the error message will be replaced with an index that maps to an object lookup.
- *
- * If `minify` is disabled, a conditional statement will be added to check `process.env.NODE_ENV`, which will output
- * an error number index in production or the actual error message in development. This allows consumers using Webpack
- * or another build tool to have these messages in development but only the error index in production.
- *
- * E.g.
- *  Before:
- *    throw new Error("This is my error message.");
- *    throw new Error("This is a second error message.");
- *
- *  After (with minify):
- *    throw new Error(0);
- *    throw new Error(1);
- *
- *  After (without minify):
- *    throw new Error(process.env.NODE_ENV === 'production' ? 0 : "This is my error message.");
- *    throw new Error(process.env.NODE_ENV === 'production' ? 1 : "This is a second error message.");
+ * @param babel - The Babel instance.
+ * @param options - Plugin configuration.
+ * @returns The Babel plugin object.
  */
 export const mangleErrorsPlugin = (
   babel: Babel,
   options: MangleErrorsPluginOptions
 ): PluginObj<PluginPass & MangleErrorsPluginOptions> => {
   const t = babel.types
-  // When the plugin starts up, we'll load in the existing file. This allows us to continually add to it so that the
-  // indexes do not change between builds.
-  let errorsFiles = ''
+
+  // Load existing error lookup file so that indices remain stable across builds.
+  let errorsFileContent = ''
   if (fs.existsSync('errors.json')) {
-    errorsFiles = fs.readFileSync('errors.json').toString()
+    errorsFileContent = fs.readFileSync('errors.json').toString()
   }
-  const errors = Object.values(JSON.parse(errorsFiles || '{}'))
-  // This variable allows us to skip writing back to the file if the errors array hasn't changed
+  const errors = Object.values(JSON.parse(errorsFileContent || '{}'))
+
+  // Tracks whether the errors array has been modified.
   let changeInArray = false
 
   return {
@@ -104,9 +108,7 @@ export const mangleErrorsPlugin = (
         const { minify } = options
 
         if (args && args[0]) {
-          // Skip running this logic when certain types come up:
-          //  Identifier comes up when a variable is thrown (E.g. throw new error(message))
-          //  NumericLiteral, CallExpression, and ConditionalExpression is code we have already processed
+          // Skip processing for certain argument types that have already been handled.
           if (
             path.node.argument.arguments[0].type === 'Identifier' ||
             path.node.argument.arguments[0].type === 'NumericLiteral' ||
@@ -119,15 +121,14 @@ export const mangleErrorsPlugin = (
           }
 
           const errorName = path.node.argument.callee.name
-
           const errorMsgLiteral = evalToString(path.node.argument.arguments[0])
 
           if (errorMsgLiteral.includes('Super expression')) {
-            // ignore Babel runtime error message
+            // Ignore Babel runtime error messages.
             return
           }
 
-          // Attempt to get the existing index of the error. If it is not found, add it to the array as a new error.
+          // Retrieve or assign an index for the error message.
           let errorIndex = errors.indexOf(errorMsgLiteral)
           if (errorIndex === -1) {
             errors.push(errorMsgLiteral)
@@ -135,7 +136,7 @@ export const mangleErrorsPlugin = (
             changeInArray = true
           }
 
-          // Import the error message function
+          // Import the helper that formats production error messages.
           const formatProdErrorMessageIdentifier = helperModuleImports.addNamed(
             path,
             'formatProdErrorMessage',
@@ -143,7 +144,7 @@ export const mangleErrorsPlugin = (
             { nameHint: 'formatProdErrorMessage' }
           )
 
-          // Creates a function call to output the message to the error code page on the website
+          // Create a call expression that produces the formatted message.
           const prodMessage = t.callExpression(
             formatProdErrorMessageIdentifier,
             [t.numericLiteral(errorIndex)]
@@ -176,7 +177,7 @@ export const mangleErrorsPlugin = (
       }
     },
     post: () => {
-      // If there is a new error in the array, convert it to an indexed object and write it back to the file.
+      // Persist any new errors to the lookup file.
       if (changeInArray) {
         fs.writeFileSync('errors.json', JSON.stringify({ ...errors }, null, 2))
       }

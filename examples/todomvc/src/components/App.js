@@ -1,12 +1,12 @@
-import React from 'react'
-import Header from '../containers/Header'
-import MainSection from '../containers/MainSection'
+import React from 'react';
+import Header from '../features/todo/Header';
+import MainSection from '../features/todo/MainSection';
 
-const App = () => (
+const App: React.FC = () => (
   <div>
     <Header />
     <MainSection />
   </div>
-)
+);
 
-export default App
+export default App;

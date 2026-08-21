@@ -1,25 +1,30 @@
-import * as actions from './index'
+import { addTodo, setVisibilityFilter, toggleTodo } from '../features/todos/todosSlice';
 
 describe('todo actions', () => {
-  it('addTodo should create ADD_TODO action', () => {
-    expect(actions.addTodo('Use Redux')).toEqual({
-      type: 'ADD_TODO',
+  it('addTodo should create addTodo action', () => {
+    expect(addTodo({
       id: 0,
       text: 'Use Redux'
-    })
-  })
+    })).toEqual({
+      type: 'todos/addTodo',
+      payload: {
+        id: 0,
+        text: 'Use Redux'
+      }
+    });
+  });
 
-  it('setVisibilityFilter should create SET_VISIBILITY_FILTER action', () => {
-    expect(actions.setVisibilityFilter('active')).toEqual({
-      type: 'SET_VISIBILITY_FILTER',
-      filter: 'active'
-    })
-  })
+  it('setVisibilityFilter should create setVisibilityFilter action', () => {
+    expect(setVisibilityFilter('active')).toEqual({
+      type: 'todos/setVisibilityFilter',
+      payload: 'active'
+    });
+  });
 
-  it('toggleTodo should create TOGGLE_TODO action', () => {
-    expect(actions.toggleTodo(1)).toEqual({
-      type: 'TOGGLE_TODO',
-      id: 1
-    })
-  })
-})
+  it('toggleTodo should create toggleTodo action', () => {
+    expect(toggleTodo(1)).toEqual({
+      type: 'todos/toggleTodo',
+      payload: 1
+    });
+  });
+});

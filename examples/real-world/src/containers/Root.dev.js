@@ -1,25 +1,25 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import { Provider } from 'react-redux'
-import DevTools from './DevTools'
-import { Route } from 'react-router-dom'
-import App from './App'
-import UserPage from './UserPage'
-import RepoPage from './RepoPage'
+import React from 'react';
+import { Provider } from 'react-redux';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import App from './App';
+import UserPage from './UserPage';
+import RepoPage from './RepoPage';
+import DevTools from './DevTools';
+import { store } from '../app/store';
 
-const Root = ({ store }) => (
+const Root: React.FC = () => (
   <Provider store={store}>
-    <div>
-      <Route path="/" component={App} />
-      <Route path="/:login/:name" component={RepoPage} />
-      <Route path="/:login" component={UserPage} />
-      <DevTools />
-    </div>
+    <Router>
+      <div>
+        <Routes>
+          <Route path="/" element={<App />} />
+          <Route path="/:login/:name" element={<RepoPage />} />
+          <Route path="/:login" element={<UserPage />} />
+        </Routes>
+        <DevTools />
+      </div>
+    </Router>
   </Provider>
-)
+);
 
-Root.propTypes = {
-  store: PropTypes.object.isRequired
-}
-
-export default Root
+export default Root;

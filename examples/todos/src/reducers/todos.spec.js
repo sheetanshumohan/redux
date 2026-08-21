@@ -1,27 +1,27 @@
-import todos from './todos'
+import { todosSlice } from '../features/todos/todosSlice';
+import { PayloadAction } from '@reduxjs/toolkit';
+import { Todo } from '../features/todos/types';
 
 describe('todos reducer', () => {
+  const { reducer, actions } = todosSlice;
+
   it('should handle initial state', () => {
-    expect(todos(undefined, {})).toEqual([])
-  })
+    expect(reducer(undefined, {} as PayloadAction)).toEqual([]);
+  });
 
   it('should handle ADD_TODO', () => {
     expect(
-      todos([], {
-        type: 'ADD_TODO',
-        text: 'Run the tests',
-        id: 0
-      })
+      reducer([], actions.addTodo({ text: 'Run the tests', id: 0 }))
     ).toEqual([
       {
         text: 'Run the tests',
         completed: false,
         id: 0
       }
-    ])
+    ]);
 
     expect(
-      todos(
+      reducer(
         [
           {
             text: 'Run the tests',
@@ -29,11 +29,7 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: 'ADD_TODO',
-          text: 'Use Redux',
-          id: 1
-        }
+        actions.addTodo({ text: 'Use Redux', id: 1 })
       )
     ).toEqual([
       {
@@ -46,10 +42,10 @@ describe('todos reducer', () => {
         completed: false,
         id: 1
       }
-    ])
+    ]);
 
     expect(
-      todos(
+      reducer(
         [
           {
             text: 'Run the tests',
@@ -62,11 +58,7 @@ describe('todos reducer', () => {
             id: 1
           }
         ],
-        {
-          type: 'ADD_TODO',
-          text: 'Fix the tests',
-          id: 2
-        }
+        actions.addTodo({ text: 'Fix the tests', id: 2 })
       )
     ).toEqual([
       {
@@ -84,12 +76,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 2
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle TOGGLE_TODO', () => {
     expect(
-      todos(
+      reducer(
         [
           {
             text: 'Run the tests',
@@ -102,10 +94,7 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: 'TOGGLE_TODO',
-          id: 1
-        }
+        actions.toggleTodo(1)
       )
     ).toEqual([
       {
@@ -118,6 +107,6 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
-})
+    ]);
+  });
+});

@@ -1,24 +1,33 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import TodoItem from './TodoItem'
+import React from 'react';
+import { useAppSelector, useAppDispatch } from '../../app/hooks';
+import TodoItem from './TodoItem';
+import { selectFilteredTodos } from '../todos/todosSlice';
+import { toggleTodo, deleteTodo } from '../todos/todosSlice';
 
-const TodoList = ({ filteredTodos, actions }) => (
-  <ul className="todo-list">
-    {filteredTodos.map(todo => (
-      <TodoItem key={todo.id} todo={todo} {...actions} />
-    ))}
-  </ul>
-)
+const TodoList: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const filteredTodos = useAppSelector(selectFilteredTodos);
 
-TodoList.propTypes = {
-  filteredTodos: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.number.isRequired,
-      completed: PropTypes.bool.isRequired,
-      text: PropTypes.string.isRequired
-    }).isRequired
-  ).isRequired,
-  actions: PropTypes.object.isRequired
-}
+  const handleToggleTodo = (id: number) => {
+    dispatch(toggleTodo(id));
+  };
 
-export default TodoList
+  const handleDeleteTodo = (id: number) => {
+    dispatch(deleteTodo(id));
+  };
+
+  return (
+    <ul className="todo-list">
+      {filteredTodos.map(todo => (
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          onToggle={() => handleToggleTodo(todo.id)}
+          onDelete={() => handleDeleteTodo(todo.id)}
+        />
+      ))}
+    </ul>
+  );
+};
+
+export default TodoList;

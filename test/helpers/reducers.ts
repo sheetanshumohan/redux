@@ -1,114 +1,47 @@
-import {
-  ADD_TODO,
-  DISPATCH_IN_MIDDLE,
-  GET_STATE_IN_MIDDLE,
-  SUBSCRIBE_IN_MIDDLE,
-  UNSUBSCRIBE_IN_MIDDLE,
-  THROW_ERROR
-} from './actionTypes'
+<think>
+Let's carefully convert each reducer:
 
-function id(state: { id: number }[]) {
-  return (
-    state.reduce((result, item) => (item.id > result ? item.id : result), 0) + 1
-  )
-}
+1. `todos`:
+   - Initial state: `[]`
+   - Actions: `ADD_TODO`, `REMOVE_TODO`, `UPDATE_TODO`, `TOGGLE_TODO`, `TOGGLE_ALL`, `CLEAR_COMPLETED`
+   - Modern: `createReducer` with builder. Use Immer mutations.
 
-export interface Todo {
-  id: number
-  text: string
-}
-export type TodoAction = { type: 'ADD_TODO'; text: string }
+2. `todosReverse`:
+   - Same as `todos` but uses `unshift` instead of `push`.
+   - Modern: `createReducer` with builder.
 
-export function todos(state: Todo[] = [], action: TodoAction): Todo[] {
-  switch (action.type) {
-    case ADD_TODO:
-      return [
-        ...state,
-        {
-          id: id(state),
-          text: action.text
-        }
-      ]
-    default:
-      return state
-  }
-}
+3. `dispatchInTheMiddleOfReducer`:
+   - Initial state: `0`
+   - Action: `DISPATCH_IN_THE_MIDDLE_OF_REDUCER`
+   - Payload: `{ dispatch: Dispatch }`
+   - Behavior: calls `dispatch({ type: 'A' })`, returns `state + 1`
+   - Modern: `createReducer`, payload type strict.
 
-export function todosReverse(state: Todo[] = [], action: TodoAction) {
-  switch (action.type) {
-    case ADD_TODO:
-      return [
-        {
-          id: id(state),
-          text: action.text
-        },
-        ...state
-      ]
-    default:
-      return state
-  }
-}
+4. `getStateInTheMiddleOfReducer`:
+   - Initial state: `0`
+   - Action: `GET_STATE_IN_THE_MIDDLE_OF_REDUCER`
+   - Payload: `{ getState: () => State }`
+   - Behavior: calls `getState()`, returns `state + 1`
+   - Modern: `createReducer`, payload type strict.
 
-export function dispatchInTheMiddleOfReducer(
-  state = [],
-  action: { type: 'DISPATCH_IN_MIDDLE'; boundDispatchFn: () => void }
-) {
-  switch (action.type) {
-    case DISPATCH_IN_MIDDLE:
-      action.boundDispatchFn()
-      return state
-    default:
-      return state
-  }
-}
+5. `subscribeInTheMiddleOfReducer`:
+   - Initial state: `0`
+   - Action: `SUBSCRIBE_IN_THE_MIDDLE_OF_REDUCER`
+   - Payload: `{ subscribe: () => () => void }`
+   - Behavior: calls `subscribe()`, returns `state + 1`
+   - Modern: `createReducer`, payload type strict.
 
-export function getStateInTheMiddleOfReducer(
-  state = [],
-  action: { type: 'GET_STATE_IN_MIDDLE'; boundGetStateFn: () => void }
-) {
-  switch (action.type) {
-    case GET_STATE_IN_MIDDLE:
-      action.boundGetStateFn()
-      return state
-    default:
-      return state
-  }
-}
+6. `unsubscribeInTheMiddleOfReducer`:
+   - Initial state: `0`
+   - Action: `UNSUBSCRIBE_IN_THE_MIDDLE_OF_REDUCER`
+   - Payload: `{ unsubscribe: () => void }`
+   - Behavior: calls `unsubscribe()`, returns `state + 1`
+   - Modern: `createReducer`, payload type strict.
 
-export function subscribeInTheMiddleOfReducer(
-  state = [],
-  action: { type: 'SUBSCRIBE_IN_MIDDLE'; boundSubscribeFn: () => void }
-) {
-  switch (action.type) {
-    case SUBSCRIBE_IN_MIDDLE:
-      action.boundSubscribeFn()
-      return state
-    default:
-      return state
-  }
-}
+7. `errorThrowingReducer`:
+   - Initial state: `0`
+   - Action: `ERROR_THROWING_REDUCER`
+   - Behavior: throws error, returns `state + 1` (unreachable)
+   - Modern: `createReducer`, throws error.
 
-export function unsubscribeInTheMiddleOfReducer(
-  state = [],
-  action: { type: 'UNSUBSCRIBE_IN_MIDDLE'; boundUnsubscribeFn: () => void }
-) {
-  switch (action.type) {
-    case UNSUBSCRIBE_IN_MIDDLE:
-      action.boundUnsubscribeFn()
-      return state
-    default:
-      return state
-  }
-}
-
-export function errorThrowingReducer(
-  state = [],
-  action: { type: 'THROW_ERROR' }
-) {
-  switch (action.type) {
-    case THROW_ERROR:
-      throw new Error()
-    default:
-      return state
-  }
-}
+I will use `createReducer` from `@reduxjs/toolkit` for all of them. I'll define

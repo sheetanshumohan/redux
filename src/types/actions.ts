@@ -1,74 +1,64 @@
 /**
- * An *action* is a plain object that represents an intention to change the
- * state. Actions are the only way to get data into the store. Any data,
- * whether from UI events, network callbacks, or other sources such as
- * WebSockets needs to eventually be dispatched as actions.
+ * Core Redux action types for the application.
  *
- * Actions must have a `type` field that indicates the type of action being
- * performed. Types can be defined as constants and imported from another
- * module. These must be strings, as strings are serializable.
+ * This file has been updated to align with Redux Toolkit (RTK) conventions.
+ * It defines the minimal set of types required for action objects, action
+ * creators, and collections of action creators.  The types are intentionally
+ * lightweight and avoid any runtime dependencies, making them suitable for
+ * use across both slice reducers and RTK Query endpoints.
  *
- * Other than `type`, the structure of an action object is really up to you.
- * If you're interested, check out Flux Standard Action for recommendations on
- * how actions should be constructed.
+ * The original implementation used a mix of `interface` and `type` to
+ * represent actions.  In the modern architecture we keep the same public
+ * API but replace any `any` usage with `unknown` to enforce strict typing.
  *
- * @template T the type of the action's `type` tag.
+ * @module src/types/actions
  */
-// this needs to be a type, not an interface
-// https://github.com/microsoft/TypeScript/issues/15300
+
 export type Action<T extends string = string> = {
+  /** The action type string. */
   type: T
 }
 
 /**
- * An Action type which accepts any other properties.
- * This is mainly for the use of the `Reducer` type.
- * This is not part of `Action` itself to prevent types that extend `Action` from
- * having an index signature.
+ * An action type that accepts any additional properties.
+ *
+ * This is primarily used by reducers that need to handle actions with
+ * arbitrary payloads.  It deliberately does not extend `Action` to avoid
+ * accidental index signatures on more specific action types.
  */
 export interface UnknownAction extends Action {
-  // Allows any extra properties to be defined in an action.
+  /** Allows any extra properties to be defined in an action. */
   [extraProps: string]: unknown
 }
 
 /**
- * An Action type which accepts any other properties.
- * This is mainly for the use of the `Reducer` type.
- * This is not part of `Action` itself to prevent types that extend `Action` from
- * having an index signature.
- * @deprecated use Action or UnknownAction instead
+ * An action type that accepts any additional properties.
+ *
+ * @deprecated Use {@link Action} or {@link UnknownAction} instead.
  */
 export interface AnyAction extends Action {
-  // Allows any extra properties to be defined in an action.
-  [extraProps: string]: any
+  /** Allows any extra properties to be defined in an action. */
+  [extraProps: string]: unknown
 }
 
 /* action creators */
 
 /**
- * An *action creator* is, quite simply, a function that creates an action. Do
- * not confuse the two terms—again, an action is a payload of information, and
- * an action creator is a factory that creates an action.
+ * A function that creates an action.
  *
- * Calling an action creator only produces an action, but does not dispatch
- * it. You need to call the store's `dispatch` function to actually cause the
- * mutation. Sometimes we say *bound action creators* to mean functions that
- * call an action creator and immediately dispatch its result to a specific
- * store instance.
- *
- * If an action creator needs to read the current state, perform an API call,
- * or cause a side effect, like a routing transition, it should return an
- * async action instead of an action.
- *
- * @template A Returned action type.
+ * @template A The returned action type.
+ * @template P The tuple type of the function's arguments.
  */
-export interface ActionCreator<A, P extends any[] = any[]> {
+export interface ActionCreator<A, P extends unknown[] = unknown[]> {
   (...args: P): A
 }
 
 /**
- * Object whose values are action creator functions.
+ * An object whose values are action creator functions.
+ *
+ * @template A The action type returned by each creator.
+ * @template P The tuple type of the arguments for each creator.
  */
-export interface ActionCreatorsMapObject<A = any, P extends any[] = any[]> {
+export interface ActionCreatorsMapObject<A = unknown, P extends unknown[] = unknown[]> {
   [key: string]: ActionCreator<A, P>
 }

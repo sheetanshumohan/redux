@@ -1,33 +1,32 @@
-import todos from './todos'
-import * as types from '../constants/ActionTypes'
+import { todosSlice } from '../features/todos/todosSlice';
+import { addTodo, deleteTodo, editTodo, completeTodo, completeAllTodos, clearCompleted } from '../features/todos/todosSlice';
 
 describe('todos reducer', () => {
   it('should handle initial state', () => {
-    expect(todos(undefined, {})).toEqual([
+    expect(todosSlice.reducer(undefined, { type: 'unknown' })).toEqual([
       {
         text: 'Use Redux',
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle ADD_TODO', () => {
     expect(
-      todos([], {
-        type: types.ADD_TODO,
+      todosSlice.reducer([], addTodo({
         text: 'Run the tests'
-      })
+      }))
     ).toEqual([
       {
         text: 'Run the tests',
         completed: false,
         id: 0
       }
-    ])
+    ]);
 
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Use Redux',
@@ -35,10 +34,9 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.ADD_TODO,
+        addTodo({
           text: 'Run the tests'
-        }
+        })
       )
     ).toEqual([
       {
@@ -51,10 +49,10 @@ describe('todos reducer', () => {
         completed: false,
         id: 1
       }
-    ])
+    ]);
 
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Use Redux',
@@ -67,10 +65,9 @@ describe('todos reducer', () => {
             id: 1
           }
         ],
-        {
-          type: types.ADD_TODO,
+        addTodo({
           text: 'Fix the tests'
-        }
+        })
       )
     ).toEqual([
       {
@@ -88,12 +85,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 2
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle DELETE_TODO', () => {
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Use Redux',
@@ -106,10 +103,9 @@ describe('todos reducer', () => {
             id: 1
           }
         ],
-        {
-          type: types.DELETE_TODO,
+        deleteTodo({
           id: 1
-        }
+        })
       )
     ).toEqual([
       {
@@ -117,12 +113,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle EDIT_TODO', () => {
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Run the tests',
@@ -135,11 +131,10 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.EDIT_TODO,
+        editTodo({
           text: 'Fix the tests',
           id: 1
-        }
+        })
       )
     ).toEqual([
       {
@@ -152,12 +147,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle COMPLETE_TODO', () => {
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Run the tests',
@@ -170,10 +165,9 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.COMPLETE_TODO,
+        completeTodo({
           id: 1
-        }
+        })
       )
     ).toEqual([
       {
@@ -186,12 +180,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle COMPLETE_ALL_TODOS', () => {
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Run the tests',
@@ -204,9 +198,7 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.COMPLETE_ALL_TODOS
-        }
+        completeAllTodos()
       )
     ).toEqual([
       {
@@ -219,11 +211,11 @@ describe('todos reducer', () => {
         completed: true,
         id: 0
       }
-    ])
+    ]);
 
     // Unmark if all todos are currently completed
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Run the tests',
@@ -236,9 +228,7 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.COMPLETE_ALL_TODOS
-        }
+        completeAllTodos()
       )
     ).toEqual([
       {
@@ -251,12 +241,12 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should handle CLEAR_COMPLETED', () => {
     expect(
-      todos(
+      todosSlice.reducer(
         [
           {
             text: 'Run the tests',
@@ -269,9 +259,7 @@ describe('todos reducer', () => {
             id: 0
           }
         ],
-        {
-          type: types.CLEAR_COMPLETED
-        }
+        clearCompleted()
       )
     ).toEqual([
       {
@@ -279,24 +267,20 @@ describe('todos reducer', () => {
         completed: false,
         id: 0
       }
-    ])
-  })
+    ]);
+  });
 
   it('should not generate duplicate ids after CLEAR_COMPLETED', () => {
     expect(
       [
-        {
-          type: types.COMPLETE_TODO,
+        completeTodo({
           id: 0
-        },
-        {
-          type: types.CLEAR_COMPLETED
-        },
-        {
-          type: types.ADD_TODO,
+        }),
+        clearCompleted(),
+        addTodo({
           text: 'Write more tests'
-        }
-      ].reduce(todos, [
+        })
+      ].reduce(todosSlice.reducer, [
         {
           id: 0,
           completed: false,
@@ -319,6 +303,6 @@ describe('todos reducer', () => {
         completed: false,
         id: 2
       }
-    ])
-  })
-})
+    ]);
+  });
+});

@@ -1,7 +1,12 @@
-import React from 'react'
-import PropTypes from 'prop-types'
+import React from 'react';
 
-const Picker = ({ value, onChange, options }) => (
+interface PickerProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+}
+
+const Picker: React.FC<PickerProps> = ({ value, onChange, options }) => (
   <span>
     <h1>{value}</h1>
     <select onChange={e => onChange(e.target.value)} value={value}>
@@ -12,12 +17,6 @@ const Picker = ({ value, onChange, options }) => (
       ))}
     </select>
   </span>
-)
+);
 
-Picker.propTypes = {
-  options: PropTypes.arrayOf(PropTypes.string.isRequired).isRequired,
-  value: PropTypes.string.isRequired,
-  onChange: PropTypes.func.isRequired
-}
-
-export default Picker
+export default Picker;

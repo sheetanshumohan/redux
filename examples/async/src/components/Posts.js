@@ -1,16 +1,17 @@
-import React from 'react'
-import PropTypes from 'prop-types'
+import React from 'react';
+import { useAppSelector } from '../../app/hooks';
+import { selectAllPosts } from '../posts/postsSlice';
 
-const Posts = ({ posts }) => (
-  <ul>
-    {posts.map((post, i) => (
-      <li key={i}>{post.title}</li>
-    ))}
-  </ul>
-)
+const Posts: React.FC = () => {
+  const posts = useAppSelector(selectAllPosts);
 
-Posts.propTypes = {
-  posts: PropTypes.array.isRequired
-}
+  return (
+    <ul>
+      {posts.map((post, i) => (
+        <li key={i}>{post.title}</li>
+      ))}
+    </ul>
+  );
+};
 
-export default Posts
+export default Posts;
