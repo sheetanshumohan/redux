@@ -1,33 +1,51 @@
-export const INCREMENT = 'INCREMENT'
-export const CREATE_NODE = 'CREATE_NODE'
-export const DELETE_NODE = 'DELETE_NODE'
-export const ADD_CHILD = 'ADD_CHILD'
-export const REMOVE_CHILD = 'REMOVE_CHILD'
+// File Path: src/features/tree/treeSlice.ts
 
-export const increment = nodeId => ({
-  type: INCREMENT,
-  nodeId
-})
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-let nextId = 0
-export const createNode = () => ({
-  type: CREATE_NODE,
-  nodeId: `new_${nextId++}`
-})
+interface TreeState {
+  nodes: Record<string, { id: string; children: string[]; count: number }>;
+  nextId: number;
+}
 
-export const deleteNode = nodeId => ({
-  type: DELETE_NODE,
-  nodeId
-})
+const initialState: TreeState = {
+  nodes: {},
+  nextId: 0,
+};
 
-export const addChild = (nodeId, childId) => ({
-  type: ADD_CHILD,
-  nodeId,
-  childId
-})
+const treeSlice = createSlice({
+  name: 'tree',
+  initialState,
+  reducers: {
+    increment: (state, action: PayloadAction<string>) => {
+      const node = state.nodes[action.payload];
+      if (node) {
+        node.count += 1;
+      }
+    },
+    createNode: (state) => {
+      const nodeId = `new_${state.nextId++}`;
+      state.nodes[nodeId] = { id: nodeId, children: [], count: 0 };
+    },
+    deleteNode: (state, action: PayloadAction<string>) => {
+      delete state.nodes[action.payload];
+    },
+    addChild: (state, action: PayloadAction<{ nodeId: string; childId: string }>) => {
+      const { nodeId, childId } = action.payload;
+      const node = state.nodes[nodeId];
+      if (node) {
+        node.children.push(childId);
+      }
+    },
+    removeChild: (state, action: PayloadAction<{ nodeId: string; childId: string }>) => {
+      const { nodeId, childId } = action.payload;
+      const node = state.nodes[nodeId];
+      if (node) {
+        node.children = node.children.filter(id => id !== childId);
+      }
+    },
+  },
+});
 
-export const removeChild = (nodeId, childId) => ({
-  type: REMOVE_CHILD,
-  nodeId,
-  childId
-})
+export const { increment, createNode, deleteNode, addChild, removeChild } = treeSlice.actions;
+
+export default treeSlice.reducer;

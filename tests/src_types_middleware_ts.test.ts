@@ -1,0 +1,1 @@
+I need the contents of `src/types/middleware.ts` to generate meaningful tests. Could you please provide the code?

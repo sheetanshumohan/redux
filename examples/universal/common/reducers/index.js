@@ -1,8 +1,8 @@
-import { combineReducers } from 'redux'
-import counter from './counter'
+import { combineReducers } from '@reduxjs/toolkit';
+import counterReducer from '../../features/counter/counterSlice';
 
 const rootReducer = combineReducers({
-  counter
-})
+  counter: counterReducer,
+});
 
-export default rootReducer
+export default rootReducer;

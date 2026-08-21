@@ -1,27 +1,31 @@
-import { connect } from 'react-redux'
-import { toggleTodo } from '../actions'
-import TodoList from '../components/TodoList'
-import { VisibilityFilters } from '../actions'
+import React from 'react';
+import { useAppSelector, useAppDispatch } from '../../app/hooks';
+import { toggleTodo } from '../todos/todosSlice';
+import TodoList from '../components/TodoList';
+import { VisibilityFilters } from '../visibilityFilter/visibilityFilterSlice';
 
-const getVisibleTodos = (todos, filter) => {
+const getVisibleTodos = (todos: Todo[], filter: VisibilityFilters) => {
   switch (filter) {
     case VisibilityFilters.SHOW_ALL:
-      return todos
+      return todos;
     case VisibilityFilters.SHOW_COMPLETED:
-      return todos.filter(t => t.completed)
+      return todos.filter(t => t.completed);
     case VisibilityFilters.SHOW_ACTIVE:
-      return todos.filter(t => !t.completed)
+      return todos.filter(t => !t.completed);
     default:
-      throw new Error('Unknown filter: ' + filter)
+      throw new Error('Unknown filter: ' + filter);
   }
-}
+};
 
-const mapStateToProps = state => ({
-  todos: getVisibleTodos(state.todos, state.visibilityFilter)
-})
+const VisibleTodoList: React.FC = () => {
+  const todos = useAppSelector(state => getVisibleTodos(state.todos, state.visibilityFilter));
+  const dispatch = useAppDispatch();
 
-const mapDispatchToProps = dispatch => ({
-  toggleTodo: id => dispatch(toggleTodo(id))
-})
+  const handleToggleTodo = (id: number) => {
+    dispatch(toggleTodo(id));
+  };
 
-export default connect(mapStateToProps, mapDispatchToProps)(TodoList)
+  return <TodoList todos={todos} toggleTodo={handleToggleTodo} />;
+};
+
+export default VisibleTodoList;

@@ -1,14 +1,19 @@
-import React from 'react'
-import FilterLink from '../containers/FilterLink'
-import { VisibilityFilters } from '../actions'
+import React from 'react';
+import FilterLink from '../containers/FilterLink';
+import { useAppSelector } from '../../app/hooks';
+import { selectVisibilityFilters } from '../features/visibilityFilter/visibilityFilterSlice';
 
-const Footer = () => (
-  <div>
-    <span>Show: </span>
-    <FilterLink filter={VisibilityFilters.SHOW_ALL}>All</FilterLink>
-    <FilterLink filter={VisibilityFilters.SHOW_ACTIVE}>Active</FilterLink>
-    <FilterLink filter={VisibilityFilters.SHOW_COMPLETED}>Completed</FilterLink>
-  </div>
-)
+const Footer: React.FC = () => {
+  const visibilityFilters = useAppSelector(selectVisibilityFilters);
 
-export default Footer
+  return (
+    <div>
+      <span>Show: </span>
+      <FilterLink filter={visibilityFilters.SHOW_ALL}>All</FilterLink>
+      <FilterLink filter={visibilityFilters.SHOW_ACTIVE}>Active</FilterLink>
+      <FilterLink filter={visibilityFilters.SHOW_COMPLETED}>Completed</FilterLink>
+    </div>
+  );
+};
+
+export default Footer;

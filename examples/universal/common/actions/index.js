@@ -1,34 +1,56 @@
-export const SET_COUNTER = 'SET_COUNTER'
-export const INCREMENT_COUNTER = 'INCREMENT_COUNTER'
-export const DECREMENT_COUNTER = 'DECREMENT_COUNTER'
+// File Path: src/features/counter/counterSlice.ts
 
-export const set = value => ({
-  type: SET_COUNTER,
-  payload: value
-})
+import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
+import { RootState } from '../../app/store';
 
-export const increment = () => ({
-  type: INCREMENT_COUNTER
-})
-
-export const decrement = () => ({
-  type: DECREMENT_COUNTER
-})
-
-export const incrementIfOdd = () => (dispatch, getState) => {
-  const { counter } = getState()
-
-  if (counter % 2 === 0) {
-    return
-  }
-
-  dispatch(increment())
+interface CounterState {
+  value: number;
 }
 
-export const incrementAsync =
-  (delay = 1000) =>
-  dispatch => {
-    setTimeout(() => {
-      dispatch(increment())
-    }, delay)
+const initialState: CounterState = {
+  value: 0,
+};
+
+export const incrementAsync = createAsyncThunk(
+  'counter/incrementAsync',
+  async (delay: number = 1000, { dispatch }) => {
+    return new Promise<void>((resolve) =>
+      setTimeout(() => {
+        dispatch(increment());
+        resolve();
+      }, delay)
+    );
   }
+);
+
+const counterSlice = createSlice({
+  name: 'counter',
+  initialState,
+  reducers: {
+    set: (state, action: PayloadAction<number>) => {
+      state.value = action.payload;
+    },
+    increment: (state) => {
+      state.value += 1;
+    },
+    decrement: (state) => {
+      state.value -= 1;
+    },
+    incrementIfOdd: (state) => {
+      if (state.value % 2 !== 0) {
+        state.value += 1;
+      }
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(incrementAsync.fulfilled, (state) => {
+      // No additional state changes needed as increment is dispatched directly
+    });
+  },
+});
+
+export const { set, increment, decrement, incrementIfOdd } = counterSlice.actions;
+
+export const selectCounter = (state: RootState) => state.counter.value;
+
+export default counterSlice.reducer;

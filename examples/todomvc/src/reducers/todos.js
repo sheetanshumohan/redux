@@ -1,56 +1,72 @@
-import {
-  ADD_TODO,
-  DELETE_TODO,
-  EDIT_TODO,
-  COMPLETE_TODO,
-  COMPLETE_ALL_TODOS,
-  CLEAR_COMPLETED
-} from '../constants/ActionTypes'
+// File Path: src/features/todos/todosSlice.ts
 
-const initialState = [
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
+interface Todo {
+  text: string;
+  completed: boolean;
+  id: number;
+}
+
+const initialState: Todo[] = [
   {
     text: 'Use Redux',
     completed: false,
-    id: 0
-  }
-]
+    id: 0,
+  },
+];
 
-export default function todos(state = initialState, action) {
-  switch (action.type) {
-    case ADD_TODO:
-      return [
-        ...state,
-        {
-          id: state.reduce((maxId, todo) => Math.max(todo.id, maxId), -1) + 1,
+const todosSlice = createSlice({
+  name: 'todos',
+  initialState,
+  reducers: {
+    addTodo: {
+      reducer(state, action: PayloadAction<{ text: string }>) {
+        const newId = state.reduce((maxId, todo) => Math.max(todo.id, maxId), -1) + 1;
+        state.push({
+          id: newId,
           completed: false,
-          text: action.text
-        }
-      ]
+          text: action.payload.text,
+        });
+      },
+      prepare(text: string) {
+        return { payload: { text } };
+      },
+    },
+    deleteTodo: (state, action: PayloadAction<{ id: number }>) => {
+      return state.filter(todo => todo.id !== action.payload.id);
+    },
+    editTodo: (state, action: PayloadAction<{ id: number; text: string }>) => {
+      const todo = state.find(todo => todo.id === action.payload.id);
+      if (todo) {
+        todo.text = action.payload.text;
+      }
+    },
+    completeTodo: (state, action: PayloadAction<{ id: number }>) => {
+      const todo = state.find(todo => todo.id === action.payload.id);
+      if (todo) {
+        todo.completed = !todo.completed;
+      }
+    },
+    completeAllTodos: (state) => {
+      const areAllMarked = state.every(todo => todo.completed);
+      state.forEach(todo => {
+        todo.completed = !areAllMarked;
+      });
+    },
+    clearCompleted: (state) => {
+      return state.filter(todo => !todo.completed);
+    },
+  },
+});
 
-    case DELETE_TODO:
-      return state.filter(todo => todo.id !== action.id)
+export const {
+  addTodo,
+  deleteTodo,
+  editTodo,
+  completeTodo,
+  completeAllTodos,
+  clearCompleted,
+} = todosSlice.actions;
 
-    case EDIT_TODO:
-      return state.map(todo =>
-        todo.id === action.id ? { ...todo, text: action.text } : todo
-      )
-
-    case COMPLETE_TODO:
-      return state.map(todo =>
-        todo.id === action.id ? { ...todo, completed: !todo.completed } : todo
-      )
-
-    case COMPLETE_ALL_TODOS:
-      const areAllMarked = state.every(todo => todo.completed)
-      return state.map(todo => ({
-        ...todo,
-        completed: !areAllMarked
-      }))
-
-    case CLEAR_COMPLETED:
-      return state.filter(todo => todo.completed === false)
-
-    default:
-      return state
-  }
-}
+export default todosSlice.reducer;

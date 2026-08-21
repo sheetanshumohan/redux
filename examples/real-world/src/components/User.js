@@ -1,9 +1,16 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import { Link } from 'react-router-dom'
+import React from 'react';
+import { Link } from 'react-router-dom';
 
-const User = ({ user }) => {
-  const { login, avatarUrl, name } = user
+interface UserProps {
+  user: {
+    login: string;
+    avatarUrl: string;
+    name?: string;
+  };
+}
+
+const User: React.FC<UserProps> = ({ user }) => {
+  const { login, avatarUrl, name } = user;
 
   return (
     <div className="User">
@@ -14,15 +21,7 @@ const User = ({ user }) => {
         </h3>
       </Link>
     </div>
-  )
-}
+  );
+};
 
-User.propTypes = {
-  user: PropTypes.shape({
-    login: PropTypes.string.isRequired,
-    avatarUrl: PropTypes.string.isRequired,
-    name: PropTypes.string
-  }).isRequired
-}
-
-export default User
+export default User;

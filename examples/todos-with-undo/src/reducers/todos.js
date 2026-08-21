@@ -1,38 +1,41 @@
-import undoable from 'redux-undo'
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import undoable from 'redux-undo';
+import { Todo } from './types';
 
-const todo = (state, action) => {
-  switch (action.type) {
-    case 'ADD_TODO':
-      return {
-        id: action.id,
-        text: action.text,
-        completed: false
-      }
-    case 'TOGGLE_TODO':
-      if (state.id !== action.id) {
-        return state
-      }
-
-      return {
-        ...state,
-        completed: !state.completed
-      }
-    default:
-      return state
-  }
+interface TodosState {
+  todos: Todo[];
 }
 
-const todos = (state = [], action) => {
-  switch (action.type) {
-    case 'ADD_TODO':
-      return [...state, todo(undefined, action)]
-    case 'TOGGLE_TODO':
-      return state.map(t => todo(t, action))
-    default:
-      return state
-  }
-}
+const initialState: TodosState = {
+  todos: [],
+};
 
-const undoableTodos = undoable(todos)
+const todosSlice = createSlice({
+  name: 'todos',
+  initialState,
+  reducers: {
+    addTodo: {
+      reducer: (state, action: PayloadAction<{ id: number; text: string }>) => {
+        state.todos.push({
+          id: action.payload.id,
+          text: action.payload.text,
+          completed: false,
+        });
+      },
+      prepare: (id: number, text: string) => ({
+        payload: { id, text },
+      }),
+    },
+    toggleTodo: (state, action: PayloadAction<number>) => {
+      const todo = state.todos.find((t) => t.id === action.payload);
+      if (todo) {
+        todo.completed = !todo.completed;
+      }
+    },
+  },
+});
 
-export default undoableTodos
+const undoableTodos = undoable(todosSlice.reducer);
+
+export const { addTodo, toggleTodo } = todosSlice.actions;
+export default undoableTodos;

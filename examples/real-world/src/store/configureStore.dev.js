@@ -1,25 +1,25 @@
-import { createStore, applyMiddleware, compose } from 'redux'
-import { thunk } from 'redux-thunk'
-import { createLogger } from 'redux-logger'
-import api from '../middleware/api'
-import rootReducer from '../reducers'
-import DevTools from '../containers/DevTools'
+import { configureStore } from '@reduxjs/toolkit';
+import { createLogger } from 'redux-logger';
+import rootReducer from '../reducers';
+import DevTools from '../containers/DevTools';
+import api from '../middleware/api';
 
-const configureStore = preloadedState => {
-  const store = createStore(
-    rootReducer,
-    preloadedState,
-    compose(applyMiddleware(thunk, api, createLogger()), DevTools.instrument())
-  )
+const logger = createLogger();
 
-  if (module.hot) {
-    // Enable Webpack hot module replacement for reducers
-    module.hot.accept('../reducers', () => {
-      store.replaceReducer(rootReducer)
-    })
-  }
+const store = configureStore({
+  reducer: rootReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(api, logger),
+  devTools: process.env.NODE_ENV !== 'production' ? DevTools.instrument() : false,
+  preloadedState: undefined,
+});
 
-  return store
+if (module.hot) {
+  // Enable Webpack hot module replacement for reducers
+  module.hot.accept('../reducers', () => {
+    const newRootReducer = require('../reducers').default;
+    store.replaceReducer(newRootReducer);
+  });
 }
 
-export default configureStore
+export default store;

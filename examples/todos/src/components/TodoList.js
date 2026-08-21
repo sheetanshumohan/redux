@@ -1,24 +1,19 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import Todo from './Todo'
+import React from 'react';
+import { useAppSelector, useAppDispatch } from '../../app/hooks';
+import { toggleTodo } from '../todos/todosSlice';
+import Todo from './Todo';
 
-const TodoList = ({ todos, toggleTodo }) => (
-  <ul>
-    {todos.map(todo => (
-      <Todo key={todo.id} {...todo} onClick={() => toggleTodo(todo.id)} />
-    ))}
-  </ul>
-)
+const TodoList: React.FC = () => {
+  const todos = useAppSelector((state) => state.todos);
+  const dispatch = useAppDispatch();
 
-TodoList.propTypes = {
-  todos: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.number.isRequired,
-      completed: PropTypes.bool.isRequired,
-      text: PropTypes.string.isRequired
-    }).isRequired
-  ).isRequired,
-  toggleTodo: PropTypes.func.isRequired
-}
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <Todo key={todo.id} {...todo} onClick={() => dispatch(toggleTodo(todo.id))} />
+      ))}
+    </ul>
+  );
+};
 
-export default TodoList
+export default TodoList;

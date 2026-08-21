@@ -1,9 +1,15 @@
-import { createStore, applyMiddleware } from 'redux'
-import { thunk } from 'redux-thunk'
-import api from '../middleware/api'
-import rootReducer from '../reducers'
+import { configureStore } from '@reduxjs/toolkit';
+import rootReducer from '../reducers'; // This will be replaced with slices in the new structure
+import api from '../middleware/api'; // Assuming this is a custom middleware that needs to be integrated
 
-const configureStore = preloadedState =>
-  createStore(rootReducer, preloadedState, applyMiddleware(thunk, api))
+const store = configureStore({
+  reducer: rootReducer, // This will eventually be replaced with a combined slice reducer
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(api), // Add custom middleware here
+  preloadedState: {}, // You can pass initial state here if needed
+});
 
-export default configureStore
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+export default store;

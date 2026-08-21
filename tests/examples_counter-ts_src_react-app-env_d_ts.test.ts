@@ -1,0 +1,1 @@
+The provided code is a TypeScript declaration file that references types from `react-scripts`. This file itself does not contain any executable logic or functions to test. Therefore, no unit tests can be generated for this file. If you have other parts of the codebase that contain logic or functions, please provide them for test generation.

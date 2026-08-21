@@ -1,18 +1,15 @@
-/**
- * Prints a warning in the console if it exists.
- *
- * @param message The warning message.
- */
-export default function warning(message: string): void {
-  /* eslint-disable no-console */
-  if (typeof console !== 'undefined' && typeof console.error === 'function') {
-    console.error(message)
+const warning = (condition: boolean, message: string): void => {
+  if (condition) {
+    return;
   }
-  /* eslint-enable no-console */
+
+  // Log the warning if the console API is available.
+  console?.error?.(message);
+
+  // Throw and immediately catch an error to capture a stack trace without disrupting execution.
   try {
-    // This error was thrown as a convenience so that if you enable
-    // "break on all exceptions" in your console,
-    // it would pause the execution at this line.
-    throw new Error(message)
-  } catch (e) {} // eslint-disable-line no-empty
-}
+    throw new Error(message);
+  } catch {}
+};
+
+export default warning;
